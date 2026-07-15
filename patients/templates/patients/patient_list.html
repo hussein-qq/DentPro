@@ -1,0 +1,203 @@
+{% extends 'base.html' %} 
+{% block title %}قائمة المرضى - DentPro{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ==================== جعل التنسيقات متوافقة تماماً مع المتغيرات العامة ==================== */
+  body {
+    background-color: var(--bg-color) !important;
+    color: var(--text-main) !important;
+  }
+
+  main {
+    background-color: transparent !important;
+  }
+
+  header {
+    background-color: var(--sidebar-bg) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: none !important;
+  }
+
+  header span.text-slate-500,
+  header i.text-slate-400 {
+    color: var(--text-muted) !important;
+  }
+
+  /* ألوان وتنسيقات البطاقة الرئيسية والجدول */
+  .custom-card {
+    background-color: var(--card-bg) !important;
+    border: 1px solid var(--border-color) !important;
+  }
+
+  .custom-card-header {
+    background-color: rgba(0, 0, 0, 0.02) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+  }
+  
+  [data-theme="dark"] .custom-card-header {
+    background-color: rgba(8, 13, 25, 0.4) !important;
+  }
+
+  .custom-tr-header {
+    background-color: rgba(0, 0, 0, 0.04) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+  }
+
+  [data-theme="dark"] .custom-tr-header {
+    background-color: rgba(8, 13, 25, 0.6) !important;
+  }
+
+  .custom-tr-row:hover {
+    background-color: rgba(45, 149, 150, 0.04) !important;
+  }
+
+  .tag-gender, .action-btn-bg {
+    background-color: rgba(0, 0, 0, 0.03) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-main) !important;
+  }
+
+  [data-theme="dark"] .tag-gender, [data-theme="dark"] .action-btn-bg {
+    background-color: rgba(8, 13, 25, 0.6) !important;
+  }
+</style>
+{% endblock %} 
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+  <div>
+    <h2 class="text-2xl font-black text-[var(--text-white)] tracking-tight">المرضى</h2>
+    <p class="text-xs font-bold text-[var(--text-muted)] mt-1.5">
+      إدارة مرضى عيادتك وتفاصيل ملفاتهم الطبية
+    </p>
+  </div>
+  {% if perms.patients.add_patient %}
+  <a
+    href="{% url 'patients_web:patient-create' %}"
+    class="btn bg-teal-500 hover:bg-teal-600 text-white font-bold border-none py-2 px-5 rounded-xl shadow-lg shadow-teal-500/10 flex items-center gap-2 transition-all"
+  >
+    <i class="fa-solid fa-plus text-xs"></i> إضافة مريض جديد
+  </a>
+  {% endif %}
+</div>
+
+<div class="custom-card rounded-3xl overflow-hidden shadow-2xl">
+  <div class="p-5 flex justify-between items-center custom-card-header">
+    <h3 class="font-bold text-[var(--text-white)] text-sm">دليل المرضى</h3>
+    <span
+      class="bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/15 text-xs font-bold px-3 py-1.5 rounded-xl"
+    >
+      {{ patients|length }} مريض
+    </span>
+  </div>
+
+  {% if patients %}
+  <div class="overflow-x-auto">
+    <table class="w-full text-start border-collapse">
+      <thead>
+        <tr class="custom-tr-header text-[var(--text-muted)] text-xs uppercase tracking-wider font-bold">
+          <th class="p-4 text-start font-black">معلومات المريض</th>
+          <th class="p-4 text-start font-black">الاتصال</th>
+          <th class="p-4 text-start font-black">البيانات الديموغرافية</th>
+          <th class="p-4 text-end font-black">الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[var(--border-color)] text-sm">
+        {% for patient in patients %}
+        <tr class="custom-tr-row transition-all group">
+          <td class="p-4">
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-2xl bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/15 flex items-center justify-center font-extrabold shadow-inner select-none"
+              >
+                {{ patient.first_name|make_list|first }}{{ patient.last_name|make_list|first }}
+              </div>
+              <div>
+                <a
+                  href="{% url 'patients_web:patient-detail' patient.pk %}"
+                  class="font-bold text-[var(--text-white)] hover:text-teal-500 transition-colors"
+                >
+                  {{ patient.full_name }}
+                </a>
+                <div class="text-[10px] font-bold text-[var(--text-muted)] mt-1">
+                  أُضيف في {{ patient.created_at|date:"Y/m/d" }}
+                </div>
+              </div>
+            </div>
+          </td>
+          <td class="p-4 align-middle">
+            <div class="flex flex-col gap-1.5 font-bold">
+              <span class="text-[var(--text-main)] text-xs flex items-center gap-2">
+                <i class="fa-solid fa-phone text-[var(--text-muted)] text-xs w-3"></i> 
+                {{ patient.phone }}
+              </span>
+              {% if patient.email %}
+              <span class="text-[var(--text-muted)] text-xs flex items-center gap-2">
+                <i class="fa-solid fa-envelope text-[var(--text-muted)] text-xs w-3"></i>
+                {{ patient.email }}
+              </span>
+              {% endif %}
+            </div>
+          </td>
+          <td class="p-4 align-middle">
+            <div class="flex gap-2 mb-1.5">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold tag-gender">
+                {{ patient.get_gender_display|default:"غير محدد" }}
+              </span>
+            </div>
+            <div class="text-xs text-[var(--text-muted)] font-bold">
+              تاريخ الميلاد:
+              <span class="font-bold text-[var(--text-main)]">
+                {{ patient.date_of_birth|default:"-" }}
+              </span>
+            </div>
+          </td>
+          <td class="p-4 align-middle text-end">
+            <div class="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+              {% if perms.patients.change_patient %}
+              <a href="{% url 'patients_web:patient-update' patient.pk %}"
+                class="w-8 h-8 rounded-xl action-btn-bg flex items-center justify-center text-teal-500 hover:text-white hover:bg-teal-500 hover:border-teal-500 transition-all shadow-md"
+                title="تعديل المريض"
+              >
+                <i class="fa-solid fa-pen text-xs"></i>
+              </a>
+              {% endif %}
+              {% if perms.patients.delete_patient %}
+              <a href="{% url 'patients_web:patient-delete' patient.pk %}"
+                class="w-8 h-8 rounded-xl action-btn-bg flex items-center justify-center text-red-500 hover:text-white hover:bg-red-500 hover:border-red-500 transition-all shadow-md"
+                title="حذف المريض"
+              >
+                <i class="fa-solid fa-trash text-xs"></i>
+              </a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-12 px-4 custom-card-header">
+    <div
+      class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-teal-500/10 text-teal-500 mb-4 border border-teal-500/15 shadow-inner"
+    >
+      <i class="fa-solid fa-users text-2xl"></i>
+    </div>
+    <h3 class="text-lg font-bold text-[var(--text-white)] mb-1">لم يتم العثور على مرضى</h3>
+    <p class="text-xs text-[var(--text-muted)] mb-6 max-w-sm mx-auto font-bold leading-relaxed">
+      ابدأ بإنشاء سجل مريض جديد لبناء قاعدة بيانات عيادتك الطبية.
+    </p>
+    <a
+      href="{% url 'patients_web:patient-create' %}"
+      class="btn bg-teal-500 hover:bg-teal-600 text-white font-bold border-none py-2 px-6 rounded-xl shadow-lg shadow-teal-500/10"
+    >
+      إضافة المريض الأول
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

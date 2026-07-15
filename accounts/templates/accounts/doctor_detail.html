@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block title %}ملف الموظف - DentPro{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background-color: #060b13 !important;
+        color: #e2e8f0 !important;
+    }
+    
+    main {
+        background-color: #060b13 !important;
+    }
+    
+    header {
+        background-color: #060b13 !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+        box-shadow: none !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex justify-between items-center">
+    <a href="{% url 'accounts_web:doctor-list' %}"
+        class="group text-sm font-semibold text-slate-400 hover:text-teal-300 transition-colors inline-flex items-center gap-1.5">
+        <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-0.5 transition-transform"></i> العودة لقائمة الموظفين
+    </a>
+    <div class="flex gap-3">
+        {% if perms.accounts.change_customuser %}
+        <a href="{% url 'accounts_web:doctor-update' staff.pk %}"
+            class="btn bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold border-none py-1.5 px-4 rounded-xl text-sm transition-all"><i class="fa-solid fa-pen ml-1.5 text-xs"></i> تعديل البيانات</a>
+        {% endif %}
+        {% if perms.accounts.delete_customuser %}
+        <a href="{% url 'accounts_web:doctor-delete' staff.pk %}"
+            class="btn bg-red-500/10 hover:bg-red-500 hover:text-white text-red-400 border border-red-500/15 py-1.5 px-4 rounded-xl text-sm transition-all"><i class="fa-solid fa-trash ml-1.5 text-xs"></i> حذف</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="max-w-4xl mx-auto">
+    <!-- Header Hero Card -->
+    <div class="bg-[#0d1527] rounded-3xl border border-slate-800/80 overflow-hidden relative shadow-2xl mb-6">
+        <div class="h-32 bg-gradient-to-l from-teal-500/20 via-indigo-500/20 to-pink-500/20 relative overflow-hidden border-b border-slate-800/50">
+            <!-- decorative circles -->
+            <div class="absolute -left-10 -top-10 w-40 h-40 bg-white opacity-[0.02] rounded-full"></div>
+            <div class="absolute left-20 top-10 w-20 h-20 bg-white opacity-[0.02] rounded-full"></div>
+        </div>
+
+        <div class="px-8 pb-8 pt-0 relative flex flex-col sm:flex-row items-center sm:items-end gap-6 text-center sm:text-right">
+            <div class="w-32 h-32 rounded-3xl border-4 border-[#0d1527] bg-teal-500/10 text-teal-400 flex justify-center items-center font-extrabold text-5xl shadow-2xl -mt-16 z-10 shrink-0 border-teal-500/10 select-none">
+                {% if staff.user_type == 'doctor' %}
+                <i class="fa-solid fa-user-doctor text-4xl"></i>
+                {% else %}
+                <i class="fa-solid fa-user text-4xl"></i>
+                {% endif %}
+            </div>
+
+            <div class="flex-1 mt-2">
+                <h2 class="text-2xl font-bold text-white">
+                    {% if staff.user_type == 'doctor' %}د. {% endif %}{{ staff.get_full_name|default:staff.username }}
+                </h2>
+                <div class="text-teal-400 font-bold mt-2 flex flex-wrap items-center justify-center sm:justify-start gap-2.5 text-sm">
+                    <span>
+                        {% if staff.user_type == 'doctor' %}
+                            {{ doctor_profile.specialization|default:"طب الأسنان العام" }}
+                        {% else %}
+                            {{ staff.get_user_type_display }}
+                        {% endif %}
+                    </span>
+                    {% if staff.user_type == 'doctor' %}
+                    <span class="w-1.5 h-1.5 bg-slate-700 rounded-full"></span>
+                    <span class="text-slate-400 font-medium flex items-center gap-1">
+                        <i class="fa-solid fa-certificate text-slate-500 text-xs"></i> ترخيص رقم: {{ doctor_profile.license_number }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="shrink-0 pt-4 sm:pt-0">
+                {% if staff.is_active %}
+                <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/10">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span> نشط
+                </span>
+                {% else %}
+                <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 text-slate-400 border border-slate-700/10">
+                    <span class="w-2 h-2 rounded-full bg-slate-500"></span> غير نشط
+                </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Details Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-[#0d1527] rounded-3xl border border-slate-800/80 p-6 shadow-2xl">
+            <h3 class="font-bold text-lg text-white mb-5 flex items-center gap-2.5 border-b border-slate-800/40 pb-3"><i class="fa-solid fa-id-card text-teal-400"></i> بيانات الحساب</h3>
+            <ul class="space-y-4.5 text-sm">
+                <li class="flex items-start gap-3">
+                    <div class="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-400 flex items-center justify-center border border-teal-500/10 mt-0.5">
+                        <i class="fa-solid fa-user-tag text-xs"></i>
+                    </div>
+                    <div>
+                        <div class="text-[11px] text-slate-400 font-bold">اسم المستخدم</div>
+                        <div class="font-bold text-white mt-1">{{ staff.username }}</div>
+                    </div>
+                </li>
+                <li class="flex items-start gap-3">
+                    <div class="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-400 flex items-center justify-center border border-teal-500/10 mt-0.5">
+                        <i class="fa-solid fa-envelope text-xs"></i>
+                    </div>
+                    <div>
+                        <div class="text-[11px] text-slate-400 font-bold">البريد الإلكتروني</div>
+                        <div class="font-bold text-white mt-1">{{ staff.email }}</div>
+                    </div>
+                </li>
+                <li class="flex items-start gap-3">
+                    <div class="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-400 flex items-center justify-center border border-teal-500/10 mt-0.5">
+                        <i class="fa-solid fa-phone text-xs"></i>
+                    </div>
+                    <div>
+                        <div class="text-[11px] text-slate-400 font-bold">رقم الهاتف</div>
+                        <div class="font-bold text-white mt-1">{{ profile.phone|default:"غير محدد" }}</div>
+                    </div>
+                </li>
+                <li class="flex items-start gap-3">
+                    <div class="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-400 flex items-center justify-center border border-teal-500/10 mt-0.5">
+                        <i class="fa-solid fa-venus-mars text-xs"></i>
+                    </div>
+                    <div>
+                        <div class="text-[11px] text-slate-400 font-bold">الجنس</div>
+                        <div class="font-bold text-white mt-1">
+                            {% if profile.gender == 'male' or profile.gender == 'ذكر' %}ذكر{% elif profile.gender == 'female' or profile.gender == 'أنثى' %}أنثى{% else %}{{ profile.gender|default:"غير محدد" }}{% endif %}
+                        </div>
+                    </div>
+                </li>
+                <li class="flex items-start gap-3">
+                    <div class="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-400 flex items-center justify-center border border-teal-500/10 mt-0.5">
+                        <i class="fa-solid fa-cake-candles text-xs"></i>
+                    </div>
+                    <div>
+                        <div class="text-[11px] text-slate-400 font-bold">تاريخ الميلاد</div>
+                        <div class="font-bold text-white mt-1">{{ profile.birth_date|date:"Y/m/d"|default:"غير محدد" }}</div>
+                    </div>
+                </li>
+                <li class="flex items-start gap-3">
+                    <div class="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-400 flex items-center justify-center border border-teal-500/10 mt-0.5">
+                        <i class="fa-solid fa-location-dot text-xs"></i>
+                    </div>
+                    <div>
+                        <div class="text-[11px] text-slate-400 font-bold">العنوان</div>
+                        <div class="font-bold text-white mt-1">{{ profile.address|default:"غير محدد" }}</div>
+                    </div>
+                </li>
+                <li class="flex items-start gap-3">
+                    <div class="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-400 flex items-center justify-center border border-teal-500/10 mt-0.5">
+                        <i class="fa-solid fa-calendar-plus text-xs"></i>
+                    </div>
+                    <div>
+                        <div class="text-[11px] text-slate-400 font-bold">تاريخ الانضمام</div>
+                        <div class="font-bold text-white mt-1">{{ staff.date_joined|date:"Y/m/d" }}</div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        {% if staff.user_type == 'doctor' %}
+        <div class="bg-[#0d1527] rounded-3xl border border-slate-800/80 p-6 shadow-2xl flex flex-col justify-between">
+            <div>
+                <h3 class="font-bold text-lg text-white mb-5 flex items-center gap-2.5 border-b border-slate-800/40 pb-3"><i class="fa-solid fa-chart-pie text-teal-400"></i> الإعدادات المالية</h3>
+                <div class="flex items-start gap-3.5 mb-4">
+                    <div class="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-400 flex items-center justify-center border border-teal-500/10 mt-0.5">
+                        <i class="fa-solid fa-percent text-xs"></i>
+                    </div>
+                    <div>
+                        <div class="text-[11px] text-slate-400 font-bold">نسبة المشاركة من الإيرادات</div>
+                        <div class="text-3xl font-black text-white mt-1.5">{{ doctor_profile.revenue_share }}<span class="text-lg text-slate-400 font-semibold mr-1">%</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-teal-500/5 border border-teal-500/10 rounded-2xl p-4 text-xs text-teal-300/80 leading-relaxed shadow-inner mt-4">
+                <i class="fa-solid fa-info-circle ml-1"></i> تحدد نسبة المشاركة هذه القيمة المرجعية لاحتساب حصة الطبيب المالية من الفواتير والتشخيصات المعالجة.
+            </div>
+        </div>
+        {% else %}
+        <div class="bg-[#0d1527] rounded-3xl border border-slate-800/80 p-6 shadow-2xl flex flex-col justify-center items-center text-center">
+            <div class="w-16 h-16 rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/10 flex items-center justify-center mb-4">
+                <i class="fa-solid fa-shield-halved text-2xl"></i>
+            </div>
+            <h3 class="font-bold text-white text-base mb-2">الدور الإداري: {{ staff.get_user_type_display }}</h3>
+            <p class="text-slate-400 text-xs max-w-xs leading-relaxed font-bold">هذا الحساب مخصص للعمليات المساندة والإدارية في لوحة تحكم DentPro.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

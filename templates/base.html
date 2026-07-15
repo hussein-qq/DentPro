@@ -1,0 +1,477 @@
+{% load static %}
+<!DOCTYPE html>
+<!-- قمنا بإزالة data-theme والاعتماد على الكلاسات المباشرة لضمان التزامن -->
+<html lang="ar" dir="rtl" class="">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DentPro Dashboard{% endblock %}</title>
+    <!-- Bootstrap 5 RTL CSS (Local) -->
+    <link href="{% static 'css/bootstrap.rtl.min.css' %}" rel="stylesheet">
+    <!-- FontAwesome (Local) -->
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome-free/css/all.min.css' %}">
+    <!-- Cairo Google Font (Local) -->
+    <link rel="stylesheet" href="{% static 'css/cairo.css' %}">
+    <!-- Tailwind CSS (Local) -->
+    <script src="{% static 'js/tailwind.js' %}"></script>
+    <script>
+        // إعداد تدوير المظهر والتأكد من توافقه مع Tailwind بشكل مباشر وصارم
+        tailwind.config = {
+            darkMode: 'class', // تفعيل نمط الكلاس للوضع الداكن
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2D9596',      
+                        secondary: '#244F76',    
+                        accent: '#9AD0C2',       
+                        cream: '#EBF2D5',        
+                        teal: {
+                            50: '#f4fbf9',
+                            100: '#e6f7f3',
+                            200: '#c2edd8',
+                            300: '#c2ede5',
+                            400: '#9AD0C2', 
+                            500: '#2D9596', 
+                            600: '#247a7b',
+                            700: '#1e6263',
+                            800: '#1a4f50',
+                            900: '#244F76', 
+                            950: '#0b1824',
+                        }
+                    }
+                }
+            }
+        }
+
+        // تطبيق الوضع الصحيح فوراً قبل رندر الصفحة لمنع وميض الألوان
+        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    
+    <style>
+        /* ==================== 1. الوضع المضيء الافتراضي (Light Mode) ==================== */
+        :root {
+            --bg-color: #f3f4f6; /* خلفية رمادية فاتحة ونقية لكل الصفحات */
+            --main-bg: #f3f4f6;
+            --sidebar-bg: #e5e7eb; /* رمادي متناسق مع شريط التنقل الجانبي */
+            --card-bg: #ffffff; /* كروت بيضاء ناصعة ونظيفة */
+            --border-color: rgba(0, 0, 0, 0.08); /* حدود ناعمة */
+            --text-main: #1f2937; /* نصوص داكنة مقروءة جداً */
+            --text-muted: #4b5563; 
+            --text-white: #111827; /* عناوين قوية */
+            --gradient-radial: radial-gradient(circle at 10% 20%, rgba(45, 149, 150, 0.04) 0%, transparent 50%),
+                               radial-gradient(circle at 90% 80%, rgba(36, 79, 118, 0.03) 0%, transparent 50%);
+            --shadow-style: 0 4px 18px 0 rgba(0, 0, 0, 0.03);
+            --blur-strength: blur(20px) saturate(140%);
+        }
+
+        /* ==================== 2. الوضع الداكن المتناسق (Dark Mode) ==================== */
+        .dark {
+            --bg-color: #060b13;
+            --main-bg: #060b13;
+            --sidebar-bg: rgba(13, 21, 39, 0.6);
+            --card-bg: rgba(13, 21, 39, 0.45);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --text-white: #ffffff;
+            --gradient-radial: radial-gradient(circle at 5% 10%, rgba(45, 149, 150, 0.15) 0%, transparent 45%),
+                               radial-gradient(circle at 95% 85%, rgba(36, 79, 118, 0.2) 0%, transparent 50%);
+            --shadow-style: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            --blur-strength: blur(16px) saturate(120%);
+        }
+
+        /* تطبيقه على خلفية وجسم الصفحة بالكامل */
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-color) !important;
+            background-image: var(--gradient-radial) !important;
+            background-attachment: fixed !important;
+            color: var(--text-main) !important;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* القائمة الجانبية (Sidebar) */
+        .sidebar {
+            background: var(--sidebar-bg) !important;
+            backdrop-filter: var(--blur-strength);
+            -webkit-backdrop-filter: var(--blur-strength);
+            color: var(--text-muted) !important;
+            border-left: 1px solid var(--border-color) !important;
+            transition: background-color 0.3s ease;
+        }
+
+        .sidebar-link {
+            transition: all 0.2s ease;
+            color: var(--text-muted) !important;
+            border-radius: 12px;
+        }
+
+        .sidebar-link i {
+            color: var(--text-muted) !important;
+        }
+
+        .sidebar-link:hover {
+            background: rgba(45, 149, 150, 0.08);
+            color: var(--text-white) !important;
+        }
+
+        .sidebar-link.active,
+        .sidebar-link.active:hover {
+            background: #2D9596 !important;
+            border-color: #2D9596 !important;
+            color: #ffffff !important;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(45, 149, 150, 0.3);
+        }
+
+        .sidebar-link.active i {
+            color: #ffffff !important;
+        }
+
+        /* ==================== 3. إجبار وتطهير كلاسات الألوان الصلبة في الصفحات الفرعية ==================== */
+        
+        /* أي حاوية تستخدم كلاسات Tailwind الداكنة الصلبة تصبح مرنة تتبع المتغيرات */
+        .bg-\[\#060b13\], 
+        .bg-\[\#0d1527\],
+        .bg-slate-900 {
+            background-color: var(--card-bg) !important;
+            border-color: var(--border-color) !important;
+            transition: background-color 0.3s ease;
+        }
+
+        /* الكروت والبطاقات الفرعية في كل الصفحات */
+        .card, 
+        [class*="rounded-"].bg-\[\#0d1527\], 
+        [class*="rounded-lg"].bg-\[\#0d1527\] {
+            background-color: var(--card-bg) !important;
+            border: 1px solid var(--border-color) !important;
+            box-shadow: var(--shadow-style) !important;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        /* معالجة خلفيات المجموعات والأزرار الفرعية (مثل شريط التصفية رمادي اللون في الصورة) */
+        .bg-\[\#080d19\]\/60,
+        .bg-\[\#080d19\]\/40,
+        .bg-\[\#0d1527\]\/50 {
+            background-color: var(--sidebar-bg) !important;
+            opacity: 0.9;
+        }
+
+        /* معالجة ألوان النصوص لتبدو متباينة تماماً في الوضعين */
+        .text-slate-200,
+        .text-slate-300,
+        .text-white,
+        h1, h2, h3, h4,
+        .font-extrabold {
+            color: var(--text-white) !important;
+        }
+
+        .text-slate-400,
+        .text-slate-500 {
+            color: var(--text-muted) !important;
+        }
+
+        /* معالجة الحدود الفاصلة */
+        .border-slate-800,
+        .border-slate-800\/80,
+        .border-slate-800\/60,
+        .border-slate-800\/50,
+        .border-slate-800\/40,
+        .border-slate-900\/60,
+        .border-slate-900 {
+            border-color: var(--border-color) !important;
+        }
+
+        /* حقول المدخلات */
+        .glass-input {
+            background: rgba(13, 21, 39, 0.1) !important;
+            border: 1px solid var(--border-color) !important;
+            color: var(--text-white) !important;
+        }
+        .dark .glass-input {
+            background: rgba(13, 21, 39, 0.4) !important;
+        }
+
+        /* التوافق مع الهواتف */
+        @media (max-width: 767px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                right: -270px;
+                bottom: 0;
+                z-index: 50;
+                display: flex !important;
+                transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .sidebar.show {
+                right: 0;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar w-64 flex-shrink-0 hidden md:flex flex-col shadow-2xl z-20 transition-all duration-300">
+        <!-- Brand / Header Section -->
+        <div class="h-20 flex items-center justify-between px-6 border-b border-white/5 mb-2">
+            <div class="flex items-center gap-3">
+                {% if request.user.is_authenticated and request.user.clinic.logo %}
+                    <img src="{{ request.user.clinic.logo.url }}" alt="{{ request.user.clinic.name }}" class="w-11 h-11 object-contain rounded-xl shadow-lg">
+                {% else %}
+                    <img src="{% static 'logoSystem.png' %}" alt="DentPro Logo" class="w-11 h-11 object-contain rounded-xl shadow-lg">
+                {% endif %}
+                <div class="flex flex-col">
+                    <span class="text-white text-lg font-extrabold tracking-wide">
+                        {% if request.user.is_authenticated and request.user.clinic %}
+                            {{ request.user.clinic.name }}
+                        {% else %}
+                            DentPro
+                        {% endif %}
+                    </span>
+                    <span class="text-[10px] text-slate-400 font-semibold mt-0.5">إدارة العيادة</span>
+                </div>
+            </div>
+            <!-- Mobile Close Button -->
+            <button id="sidebar-close" class="md:hidden text-slate-400 hover:text-white focus:outline-none">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Scrollable Navigation Menu -->
+        <div class="flex-1 overflow-y-auto py-3 px-4 space-y-2">
+            <a href="/"
+                class="sidebar-link flex items-center gap-3 px-4 py-2.5 text-sm font-semibold {% if request.path == '/' %}active{% endif %}">
+                <i class="fa-solid fa-table-cells-large text-base w-6 text-center"></i>
+                <span>لوحة التحكم</span>
+            </a>
+            
+            {% if perms.patients.view_patient %}
+            <a href="/patients/"
+                class="sidebar-link flex items-center gap-3 px-4 py-2.5 text-sm font-semibold {% if 'patients' in request.path and request.path != '/' %}active{% endif %}">
+                <i class="fa-solid fa-users text-base w-6 text-center"></i>
+                <span>المرضى</span>
+            </a>
+            {% endif %}
+            
+            <a href="/appointments/"
+                class="sidebar-link flex items-center gap-3 px-4 py-2.5 text-sm font-semibold {% if 'appointments' in request.path %}active{% endif %}">
+                <i class="fa-regular fa-calendar-check text-base w-6 text-center"></i>
+                <span>المواعيد</span>
+            </a>
+            
+            <a href="/medicalrecord/"
+                class="sidebar-link flex items-center gap-3 px-4 py-2.5 text-sm font-semibold {% if 'medicalrecord' in request.path %}active{% endif %}">
+                <i class="fa-regular fa-file-lines text-base w-6 text-center"></i>
+                <span>السجلات الطبية</span>
+            </a>
+            
+            <a href="/billing/"
+                class="sidebar-link flex items-center gap-3 px-4 py-2.5 text-sm font-semibold {% if 'billing' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-file-invoice-dollar text-base w-6 text-center"></i>
+                <span>الفواتير</span>
+            </a>
+            
+            {% if perms.accounts.view_customuser %}
+            <a href="/accounts/doctors/"
+                class="sidebar-link flex items-center gap-3 px-4 py-2.5 text-sm font-semibold {% if 'accounts' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-user-gear text-base w-6 text-center"></i>
+                <span>الأطباء والموظفين</span>
+            </a>
+            {% endif %}
+            
+            {% if perms.accounts.can_manage_permissions %}
+            <a href="{% url 'accounts_web:clinic-settings' %}?tab=permissions"
+                class="sidebar-link flex items-center gap-3 px-4 py-2.5 text-sm font-semibold {% if 'clinic/settings' in request.path and 'tab=permissions' in request.META.QUERY_STRING %}active{% endif %}">
+                <i class="fa-solid fa-shield-halved text-base w-6 text-center"></i>
+                <span>الصلاحيات</span>
+            </a>
+            {% endif %}
+            
+            <a href="#"
+                class="sidebar-link flex items-center gap-3 px-4 py-2.5 text-sm font-semibold">
+                <i class="fa-solid fa-capsules text-base w-6 text-center"></i>
+                <span>الوصفات الطبية</span>
+            </a>
+            
+            <a href="/procedures/"
+                class="sidebar-link flex items-center gap-3 px-4 py-2.5 text-sm font-semibold {% if 'procedures' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-stethoscope text-base w-6 text-center"></i>
+                <span>الإجراءات العلاجية</span>
+            </a>
+
+            <hr class="border-white/5 my-4" />
+
+            <a href="#"
+                class="sidebar-link flex items-center gap-3 px-4 py-2.5 text-sm font-semibold">
+                <i class="fa-regular fa-bell text-base w-6 text-center"></i>
+                <span>الإشعارات</span>
+            </a>
+            
+            {% if user.user_type == 'manager' or user.is_superuser %}
+            <a href="{% url 'accounts_web:clinic-settings' %}"
+                class="sidebar-link flex items-center gap-3 px-4 py-2.5 text-sm font-semibold {% if 'clinic/settings' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-gears text-base w-6 text-center"></i>
+                <span>إعدادات العيادة</span>
+            </a>
+            {% endif %}
+            
+            <a href="{% url 'accounts_web:logout' %}"
+                class="sidebar-link flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-red-500 hover:bg-red-500/10 hover:text-red-400">
+                <i class="fa-solid fa-arrow-right-from-bracket text-base w-6 text-center transform rotate-180"></i>
+                <span>تسجيل الخروج</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Sidebar Backdrop for Mobile -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/60 z-40 hidden md:hidden"></div>
+
+    <!-- Main Content wrapper -->
+    <div class="flex-1 flex flex-col h-screen overflow-hidden bg-transparent">
+        <!-- Top Header -->
+        <header class="h-16 bg-white/40 dark:bg-[#060b13]/40 backdrop-blur-md border-b border-slate-200/80 dark:border-white/5 flex items-center justify-between px-6 z-10">
+            <div class="flex items-center">
+                <button id="sidebar-toggle" class="md:hidden text-slate-400 hover:text-slate-200 focus:outline-none" aria-label="عرض القائمة الجانبية">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+                <form action="{% url 'core_web:search' %}" method="get" class="hidden md:flex relative ms-4">
+                    <i class="fa-solid fa-search absolute start-3 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" name="q" value="{{ search_query|default:'' }}"
+                        class="ps-10 pe-4 py-2 glass-input text-white placeholder-slate-400 rounded-lg text-sm focus:outline-none w-64 transition-all"
+                        placeholder="البحث في كل مكان...">
+                </form>
+            </div>
+            <div class="flex items-center gap-4">
+                <!-- Theme Toggle Button -->
+                <button id="theme-toggle" class="text-slate-400 hover:text-teal-400 transition-colors relative p-1.5 flex items-center justify-center" aria-label="تبديل المظهر">
+                    <i id="theme-toggle-dark-icon" class="fa-solid fa-moon text-xl hidden"></i>
+                    <i id="theme-toggle-light-icon" class="fa-solid fa-sun text-xl hidden"></i>
+                </button>
+                <!-- Notifications Button -->
+                <button class="text-slate-400 hover:text-teal-400 transition-colors relative p-1.5 flex items-center justify-center">
+                    <i class="fa-solid fa-bell text-xl"></i>
+                    <span class="absolute top-1 end-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-[#060b13]"></span>
+                </button>
+                <a href="{% url 'accounts_web:profile' %}"
+                    class="h-9 w-9 rounded-xl bg-teal-500/10 text-teal-500 dark:text-teal-400 border border-teal-500/15 flex items-center justify-center font-black cursor-pointer shadow-sm hover:bg-teal-500/20 transition-all select-none no-underline">
+                    {{ user_initials }}
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Body -->
+        <main class="flex-1 overflow-x-hidden overflow-y-auto bg-transparent p-6">
+            {% if messages %}
+            <div class="mb-6 space-y-2">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible bg-white/90 backdrop-blur-md border-s-4 shadow-sm fade show flex items-center p-4 rounded-lg {% if message.tags == 'success' %}border-green-500{% elif message.tags == 'error' or message.tags == 'danger' %}border-red-500{% else %}border-blue-500{% endif %}"
+                    role="alert">
+                    {% if message.tags == 'success' %}
+                    <i class="fa-solid fa-circle-check text-green-500 text-xl me-3"></i>
+                    {% elif message.tags == 'error' or message.tags == 'danger' %}
+                    <i class="fa-solid fa-circle-exclamation text-red-500 text-xl me-3"></i>
+                    {% else %}
+                    <i class="fa-solid fa-circle-info text-blue-500 text-xl me-3"></i>
+                    {% endif %}
+                    <div class="text-slate-800 font-medium">{{ message }}</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="max-w-7xl mx-auto animation-fade-in">
+                {% block content %}
+                {% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Bootstrap 5 Bundle with Popper (Local) -->
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    <style>
+        .animation-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+    <!-- منطق التبديل الفعلي المتزامن مع كلاس dark الخاص بـ Tailwind -->
+    <script>
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const darkIcon = document.getElementById('theme-toggle-dark-icon');
+        const lightIcon = document.getElementById('theme-toggle-light-icon');
+
+        // تحديث حالة الأيقونة فوراً بناءً على الكلاس النشط في لغة الـ HTML
+        function updateToggleIcons() {
+            if (document.documentElement.classList.contains('dark')) {
+                lightIcon.classList.remove('hidden');
+                darkIcon.classList.add('hidden');
+            } else {
+                darkIcon.classList.remove('hidden');
+                lightIcon.classList.add('hidden');
+            }
+        }
+        
+        updateToggleIcons();
+
+        themeToggleBtn.addEventListener('click', function() {
+            // تبديل كلاس dark على الـ html والـ Tailwind سيتعرف عليه تلقائياً في كل مكان
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('color-theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('color-theme', 'dark');
+            }
+            updateToggleIcons();
+        });
+
+        // تشغيل القائمة الجانبية في الهاتف المحمول
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+        const sidebarClose = document.getElementById('sidebar-close');
+        const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+
+        if (sidebarToggle && sidebar && sidebarBackdrop) {
+            sidebarToggle.addEventListener('click', function() {
+                sidebar.classList.add('show');
+                sidebarBackdrop.classList.remove('hidden');
+            });
+        }
+
+        function closeMobileSidebar() {
+            if (sidebar && sidebarBackdrop) {
+                sidebar.classList.remove('show');
+                sidebarBackdrop.classList.add('hidden');
+            }
+        }
+
+        if (sidebarClose) {
+            sidebarClose.addEventListener('click', closeMobileSidebar);
+        }
+
+        if (sidebarBackdrop) {
+            sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>
