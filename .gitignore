@@ -1,34 +1,42 @@
-# Byte-compiled / optimized / DLL files
+```
+# Python
 __pycache__/
-*.py[cod]
-*$py.class
-
-# Django stuff:
-*.log
-*.pot
 *.pyc
 *.pyo
 *.pyd
-*.sqlite3
+.Python
+env/
+venv/
+.venv/
+.env
+.env.local
+.env.*
+
+# Django specific
+*.log
+local_settings.py
 db.sqlite3
+media/
+staticfiles/
 
-# Media and static files
-/media/
-/staticfiles/
-
-
-# VSCode & PyCharm & virtual env
+# IDE and editor files
 .vscode/
 .idea/
-venv/
-env/
-ENV/
+*.swp
+*.swo
+*.tmp
 
-# OS-specific files
+# OS generated files
 .DS_Store
 Thumbs.db
 
-# dotenv
-.env
-web_image.tar
-postgresql_image.tar
+# Coverage reports
+coverage/
+htmlcov/
+.coverage
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+```

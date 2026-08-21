@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+{% load i18n %}
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ invoice.invoice_number }} - {% trans "Invoice" %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @media print {
+            body { 
+                -webkit-print-color-adjust: exact; 
+                print-color-adjust: exact; 
+            }
+            .no-print { display: none !important; }
+            .page-break { page-break-after: always; }
+        }
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-900">
+    <div class="max-w-4xl mx-auto p-8">
+        <!-- Header -->
+        <div class="border-b-2 border-gray-300 pb-6 mb-6">
+            <div class="flex justify-between items-start">
+                <div>
+                    {% if invoice.clinic.logo %}
+                    <img src="{{ invoice.clinic.logo.url }}" alt="{{ invoice.clinic.name }}" class="h-16 mb-3">
+                    {% endif %}
+                    <h1 class="text-2xl font-bold text-gray-800">{{ invoice.clinic.name|default:"DentPro Clinic" }}</h1>
+                    <p class="text-gray-600 text-sm">{{ invoice.clinic.address|default:"" }}</p>
+                    <p class="text-gray-600 text-sm">{{ invoice.clinic.phone|default:"" }}</p>
+                    <p class="text-gray-600 text-sm">{{ invoice.clinic.email|default:"" }}</p>
+                </div>
+                <div class="text-left">
+                    <h2 class="text-3xl font-bold text-blue-600 mb-2">{% trans "INVOICE" %}</h2>
+                    <p class="text-gray-700"><strong>{% trans "Invoice #" %}:</strong> {{ invoice.invoice_number }}</p>
+                    <p class="text-gray-700"><strong>{% trans "Date" %}:</strong> {{ invoice.issue_date|date:"Y-m-d" }}</p>
+                    {% if invoice.due_date %}
+                    <p class="text-gray-700"><strong>{% trans "Due Date" %}:</strong> {{ invoice.due_date|date:"Y-m-d" }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Patient Info -->
+        <div class="bg-gray-50 rounded-lg p-4 mb-6">
+            <h3 class="font-bold text-gray-800 mb-3">{% trans "Bill To" %}</h3>
+            <p class="text-gray-700"><strong>{% trans "Patient Name" %}:</strong> {{ invoice.patient.get_full_name }}</p>
+            <p class="text-gray-700"><strong>{% trans "Phone" %}:</strong> {{ invoice.patient.phone }}</p>
+            {% if invoice.patient.email %}
+            <p class="text-gray-700"><strong>{% trans "Email" %}:</strong> {{ invoice.patient.email }}</p>
+            {% endif %}
+            {% if invoice.patient.address %}
+            <p class="text-gray-700"><strong>{% trans "Address" %}:</strong> {{ invoice.patient.address }}</p>
+            {% endif %}
+        </div>
+
+        <!-- Invoice Items Table -->
+        <table class="w-full mb-6">
+            <thead class="bg-gray-800 text-white">
+                <tr>
+                    <th class="py-3 px-4 text-right">{% trans "#" %}</th>
+                    <th class="py-3 px-4 text-right">{% trans "Description" %}</th>
+                    <th class="py-3 px-4 text-center">{% trans "Qty" %}</th>
+                    <th class="py-3 px-4 text-left">{% trans "Unit Price" %}</th>
+                    <th class="py-3 px-4 text-left">{% trans "Total" %}</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+                {% for item in invoice.items.all %}
+                <tr class="hover:bg-gray-50">
+                    <td class="py-3 px-4 text-gray-700">{{ forloop.counter }}</td>
+                    <td class="py-3 px-4 text-gray-700">
+                        <p class="font-semibold">{{ item.name }}</p>
+                        {% if item.description %}
+                        <p class="text-sm text-gray-500">{{ item.description }}</p>
+                        {% endif %}
+                    </td>
+                    <td class="py-3 px-4 text-center text-gray-700">{{ item.quantity }}</td>
+                    <td class="py-3 px-4 text-left text-gray-700">${{ item.unit_price }}</td>
+                    <td class="py-3 px-4 text-left font-semibold text-gray-800">${{ item.total_price }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="py-6 text-center text-gray-500">{% trans "No items" %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Financial Summary -->
+        <div class="flex justify-end mb-6">
+            <div class="w-80">
+                <div class="flex justify-between py-2 border-b border-gray-200">
+                    <span class="text-gray-600">{% trans "Subtotal" %}</span>
+                    <span class="font-semibold">${{ invoice.total_amount }}</span>
+                </div>
+                {% if invoice.discount %}
+                <div class="flex justify-between py-2 border-b border-gray-200">
+                    <span class="text-gray-600">{% trans "Discount" %}</span>
+                    <span class="text-red-600">-${{ invoice.discount }}</span>
+                </div>
+                {% endif %}
+                {% if invoice.tax %}
+                <div class="flex justify-between py-2 border-b border-gray-200">
+                    <span class="text-gray-600">{% trans "Tax" %}</span>
+                    <span>${{ invoice.tax }}</span>
+                </div>
+                {% endif %}
+                <div class="flex justify-between py-3 bg-gray-800 text-white px-4 rounded-lg mt-2">
+                    <span class="font-bold">{% trans "Grand Total" %}</span>
+                    <span class="font-bold text-xl">${{ invoice.grand_total }}</span>
+                </div>
+                <div class="flex justify-between py-2 border-b border-gray-200 mt-2">
+                    <span class="text-gray-600">{% trans "Paid Amount" %}</span>
+                    <span class="text-green-600 font-semibold">${{ invoice.paid_amount }}</span>
+                </div>
+                <div class="flex justify-between py-2">
+                    <span class="text-gray-600 font-bold">{% trans "Balance Due" %}</span>
+                    <span class="text-red-600 font-bold text-xl">${{ invoice.balance_due }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment History -->
+        {% if invoice.payments.all %}
+        <div class="mb-6 page-break">
+            <h3 class="font-bold text-gray-800 mb-3">{% trans "Payment History" %}</h3>
+            <table class="w-full">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="py-2 px-4 text-right">{% trans "Date" %}</th>
+                        <th class="py-2 px-4 text-right">{% trans "Method" %}</th>
+                        <th class="py-2 px-4 text-right">{% trans "Received By" %}</th>
+                        <th class="py-2 px-4 text-left">{% trans "Amount" %}</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for payment in invoice.payments.all %}
+                    <tr>
+                        <td class="py-2 px-4 text-gray-700">{{ payment.payment_date|date:"Y-m-d H:i" }}</td>
+                        <td class="py-2 px-4 text-gray-700">{{ payment.get_payment_method_display }}</td>
+                        <td class="py-2 px-4 text-gray-700">{{ payment.received_by.get_full_name|default:"-" }}</td>
+                        <td class="py-2 px-4 text-left font-semibold text-green-600">${{ payment.amount }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+        <!-- Notes -->
+        {% if invoice.notes %}
+        <div class="mb-6">
+            <h3 class="font-bold text-gray-800 mb-2">{% trans "Notes" %}</h3>
+            <p class="text-gray-600 bg-gray-50 p-4 rounded-lg">{{ invoice.notes }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Footer -->
+        <div class="border-t-2 border-gray-300 pt-6 mt-8">
+            <div class="flex justify-between items-center">
+                <div>
+                    <p class="text-gray-600 text-sm">{% trans "Thank you for your business!" %}</p>
+                    <p class="text-gray-500 text-xs mt-1">{% trans "Generated on" %}: {{ invoice.created_at|date:"Y-m-d H:i" }}</p>
+                </div>
+                <div class="text-left">
+                    <p class="text-gray-600 text-sm">{% trans "Status" %}: <strong>{{ invoice.get_status_display }}</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Print Button -->
+        <div class="no-print mt-8 text-center">
+            <button onclick="window.print()" 
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg">
+                {% trans "Print Invoice" %}
+            </button>
+            <a href="{% url 'billing_web:invoice-detail' invoice.pk %}" 
+               class="inline-block mt-4 text-gray-600 hover:text-gray-800 underline">
+                {% trans "Back to Invoice Details" %}
+            </a>
+        </div>
+    </div>
+</body>
+</html>
