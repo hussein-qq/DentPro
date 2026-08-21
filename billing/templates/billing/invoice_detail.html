@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{{ invoice.invoice_number }} - {% trans "Invoice Details" %}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-white mb-2">{{ invoice.invoice_number }}</h1>
+            <p class="text-gray-400">{% trans "Invoice Details" %}</p>
+        </div>
+        <div class="flex gap-3">
+            <a href="{% url 'billing_web:invoice-print' invoice.pk %}" target="_blank"
+               class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-200">
+                {% trans "Print Invoice" %}
+            </a>
+            {% if invoice.status != 'paid' and invoice.status != 'cancelled' %}
+            <a href="{% url 'billing_web:invoice-update' invoice.pk %}"
+               class="bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-200">
+                {% trans "Edit Invoice" %}
+            </a>
+            {% endif %}
+            <a href="{% url 'billing_web:invoice-list' %}"
+               class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-200">
+                {% trans "Back to List" %}
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Invoice Info -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Patient & Exam Info -->
+            <div class="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-2xl p-6">
+                <h2 class="text-xl font-bold text-white mb-4">{% trans "Invoice Information" %}</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-gray-400 text-sm">{% trans "Patient" %}</p>
+                        <p class="text-white font-semibold">{{ invoice.patient.get_full_name }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-400 text-sm">{% trans "Status" %}</p>
+                        <span class="px-3 py-1 text-xs font-semibold rounded-full
+                            {% if invoice.status == 'paid' %}bg-green-900/50 text-green-400
+                            {% elif invoice.status == 'partially_paid' %}bg-yellow-900/50 text-yellow-400
+                            {% elif invoice.status == 'unpaid' %}bg-red-900/50 text-red-400
+                            {% elif invoice.status == 'draft' %}bg-gray-700 text-gray-300
+                            {% else %}bg-gray-700 text-gray-400{% endif %}">
+                            {{ invoice.get_status_display }}
+                        </span>
+                    </div>
+                    <div>
+                        <p class="text-gray-400 text-sm">{% trans "Issue Date" %}</p>
+                        <p class="text-white">{{ invoice.issue_date|date:"Y-m-d" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-400 text-sm">{% trans "Due Date" %}</p>
+                        <p class="text-white">{{ invoice.due_date|date:"Y-m-d"|default:"-" }}</p>
+                    </div>
+                    {% if invoice.clinical_exam %}
+                    <div>
+                        <p class="text-gray-400 text-sm">{% trans "Clinical Exam" %}</p>
+                        <p class="text-white">{{ invoice.clinical_exam.created_at|date:"Y-m-d" }}</p>
+                    </div>
+                    {% endif %}
+                    {% if invoice.appointment %}
+                    <div>
+                        <p class="text-gray-400 text-sm">{% trans "Appointment" %}</p>
+                        <p class="text-white">{{ invoice.appointment.date }} {{ invoice.appointment.time }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Invoice Items -->
+            <div class="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-2xl p-6">
+                <h2 class="text-xl font-bold text-white mb-4">{% trans "Invoice Items" %}</h2>
+                <table class="w-full">
+                    <thead>
+                        <tr class="text-gray-400 text-sm border-b border-gray-700">
+                            <th class="py-3 text-left">{% trans "Item" %}</th>
+                            <th class="py-3 text-center">{% trans "Qty" %}</th>
+                            <th class="py-3 text-right">{% trans "Unit Price" %}</th>
+                            <th class="py-3 text-right">{% trans "Total" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-700">
+                        {% for item in invoice.items.all %}
+                        <tr>
+                            <td class="py-3 text-white">
+                                {{ item.name }}
+                                {% if item.description %}
+                                <p class="text-gray-400 text-xs">{{ item.description }}</p>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 text-center text-gray-300">{{ item.quantity }}</td>
+                            <td class="py-3 text-right text-gray-300">${{ item.unit_price }}</td>
+                            <td class="py-3 text-right text-white font-semibold">${{ item.total_price }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="py-6 text-center text-gray-400">
+                                {% trans "No items in this invoice" %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Payments History -->
+            <div class="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-2xl p-6">
+                <h2 class="text-xl font-bold text-white mb-4">{% trans "Payment History" %}</h2>
+                <table class="w-full">
+                    <thead>
+                        <tr class="text-gray-400 text-sm border-b border-gray-700">
+                            <th class="py-3 text-left">{% trans "Date" %}</th>
+                            <th class="py-3 text-left">{% trans "Method" %}</th>
+                            <th class="py-3 text-left">{% trans "Received By" %}</th>
+                            <th class="py-3 text-right">{% trans "Amount" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-700">
+                        {% for payment in invoice.payments.all %}
+                        <tr>
+                            <td class="py-3 text-gray-300">{{ payment.payment_date|date:"Y-m-d H:i" }}</td>
+                            <td class="py-3 text-gray-300">{{ payment.get_payment_method_display }}</td>
+                            <td class="py-3 text-gray-300">{{ payment.received_by.get_full_name|default:"-" }}</td>
+                            <td class="py-3 text-right text-green-400 font-semibold">${{ payment.amount }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="py-6 text-center text-gray-400">
+                                {% trans "No payments recorded yet" %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Summary & Payment Form -->
+        <div class="space-y-6">
+            <!-- Financial Summary -->
+            <div class="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-2xl p-6">
+                <h2 class="text-xl font-bold text-white mb-4">{% trans "Financial Summary" %}</h2>
+                <div class="space-y-3">
+                    <div class="flex justify-between text-gray-400">
+                        <span>{% trans "Subtotal" %}</span>
+                        <span>${{ invoice.total_amount }}</span>
+                    </div>
+                    <div class="flex justify-between text-gray-400">
+                        <span>{% trans "Discount" %}</span>
+                        <span class="text-red-400">-${{ invoice.discount }}</span>
+                    </div>
+                    <div class="flex justify-between text-gray-400">
+                        <span>{% trans "Tax" %}</span>
+                        <span>${{ invoice.tax }}</span>
+                    </div>
+                    <div class="border-t border-gray-700 pt-3 flex justify-between text-white font-bold text-lg">
+                        <span>{% trans "Grand Total" %}</span>
+                        <span>${{ invoice.grand_total }}</span>
+                    </div>
+                    <div class="border-t border-gray-700 pt-3 flex justify-between">
+                        <span class="text-gray-400">{% trans "Paid Amount" %}</span>
+                        <span class="text-green-400 font-semibold">${{ invoice.paid_amount }}</span>
+                    </div>
+                    <div class="border-t border-gray-700 pt-3 flex justify-between">
+                        <span class="text-gray-400">{% trans "Balance Due" %}</span>
+                        <span class="text-red-400 font-bold text-xl">${{ invoice.balance_due }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Payment Form -->
+            {% if invoice.balance_due > 0 and invoice.status != 'cancelled' %}
+            <div class="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-2xl p-6">
+                <h2 class="text-xl font-bold text-white mb-4">{% trans "Add Payment" %}</h2>
+                <form method="post" action="{% url 'billing_web:add-payment' invoice.pk %}">
+                    {% csrf_token %}
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-gray-400 text-sm mb-2">{% trans "Amount" %}</label>
+                            <input type="number" step="0.01" name="amount" required
+                                   class="w-full rounded-xl p-3 bg-gray-900/50 border border-gray-600 text-white focus:outline-none focus:border-blue-500"
+                                   placeholder="0.00">
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 text-sm mb-2">{% trans "Payment Method" %}</label>
+                            <select name="payment_method" required
+                                    class="w-full rounded-xl p-3 bg-gray-900/50 border border-gray-600 text-white focus:outline-none focus:border-blue-500">
+                                <option value="cash">{% trans "Cash" %}</option>
+                                <option value="card">{% trans "Card" %}</option>
+                                <option value="bank_transfer">{% trans "Bank Transfer" %}</option>
+                                <option value="insurance">{% trans "Insurance" %}</option>
+                                <option value="other">{% trans "Other" %}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 text-sm mb-2">{% trans "Transaction ID" %}</label>
+                            <input type="text" name="transaction_id"
+                                   class="w-full rounded-xl p-3 bg-gray-900/50 border border-gray-600 text-white focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 text-sm mb-2">{% trans "Notes" %}</label>
+                            <textarea name="notes" rows="2"
+                                      class="w-full rounded-xl p-3 bg-gray-900/50 border border-gray-600 text-white focus:outline-none focus:border-blue-500"></textarea>
+                        </div>
+                        <button type="submit"
+                                class="w-full bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-200">
+                            {% trans "Record Payment" %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+
+            <!-- Notes -->
+            {% if invoice.notes %}
+            <div class="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-2xl p-6">
+                <h2 class="text-xl font-bold text-white mb-4">{% trans "Notes" %}</h2>
+                <p class="text-gray-300">{{ invoice.notes }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

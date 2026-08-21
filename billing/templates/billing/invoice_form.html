@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% if object.pk %}{% trans "Edit Invoice" %}{% else %}{% trans "Create Invoice" %}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-4xl">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-white mb-2">
+            {% if object.pk %}{% trans "Edit Invoice" %}{% else %}{% trans "Create New Invoice" %}{% endif %}
+        </h1>
+        <p class="text-gray-400">{% trans "Fill in the invoice details below" %}</p>
+    </div>
+
+    <!-- Form -->
+    <form method="post" class="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-2xl p-8">
+        {% csrf_token %}
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Patient -->
+            <div>
+                <label class="block text-gray-400 text-sm font-medium mb-2">
+                    {% trans "Patient" %} <span class="text-red-400">*</span>
+                </label>
+                {{ form.patient }}
+                {% if form.patient.errors %}
+                <p class="text-red-400 text-xs mt-1">{{ form.patient.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Appointment -->
+            <div>
+                <label class="block text-gray-400 text-sm font-medium mb-2">
+                    {% trans "Appointment" %}
+                </label>
+                {{ form.appointment }}
+                {% if form.appointment.errors %}
+                <p class="text-red-400 text-xs mt-1">{{ form.appointment.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Clinical Exam -->
+            <div>
+                <label class="block text-gray-400 text-sm font-medium mb-2">
+                    {% trans "Clinical Exam" %}
+                </label>
+                {{ form.clinical_exam }}
+                {% if form.clinical_exam.errors %}
+                <p class="text-red-400 text-xs mt-1">{{ form.clinical_exam.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Status -->
+            <div>
+                <label class="block text-gray-400 text-sm font-medium mb-2">
+                    {% trans "Status" %}
+                </label>
+                {{ form.status }}
+                {% if form.status.errors %}
+                <p class="text-red-400 text-xs mt-1">{{ form.status.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Discount -->
+            <div>
+                <label class="block text-gray-400 text-sm font-medium mb-2">
+                    {% trans "Discount" %}
+                </label>
+                {{ form.discount }}
+                {% if form.discount.errors %}
+                <p class="text-red-400 text-xs mt-1">{{ form.discount.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Tax -->
+            <div>
+                <label class="block text-gray-400 text-sm font-medium mb-2">
+                    {% trans "Tax" %}
+                </label>
+                {{ form.tax }}
+                {% if form.tax.errors %}
+                <p class="text-red-400 text-xs mt-1">{{ form.tax.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Due Date -->
+            <div>
+                <label class="block text-gray-400 text-sm font-medium mb-2">
+                    {% trans "Due Date" %}
+                </label>
+                {{ form.due_date }}
+                {% if form.due_date.errors %}
+                <p class="text-red-400 text-xs mt-1">{{ form.due_date.errors.0 }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="mt-6">
+            <label class="block text-gray-400 text-sm font-medium mb-2">
+                {% trans "Notes" %}
+            </label>
+            {{ form.notes }}
+            {% if form.notes.errors %}
+            <p class="text-red-400 text-xs mt-1">{{ form.notes.errors.0 }}</p>
+            {% endif %}
+        </div>
+
+        <!-- Actions -->
+        <div class="flex gap-4 mt-8 pt-6 border-t border-gray-700">
+            <button type="submit"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg hover:shadow-blue-500/25">
+                {% if object.pk %}{% trans "Update Invoice" %}{% else %}{% trans "Create Invoice" %}{% endif %}
+            </button>
+            <a href="{% if object.pk %}{% url 'billing_web:invoice-detail' object.pk %}{% else %}{% url 'billing_web:invoice-list' %}{% endif %}"
+               class="bg-gray-600 hover:bg-gray-700 text-white px-8 py-3 rounded-xl font-semibold transition-all duration-200">
+                {% trans "Cancel" %}
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

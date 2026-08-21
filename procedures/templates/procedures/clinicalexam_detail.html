@@ -133,6 +133,12 @@
         <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-0.5 transition-transform"></i> العودة لقائمة الفحوصات
     </a>
     <div class="flex gap-3">
+        <!-- Generate Invoice Button -->
+        <a href="{% url 'billing_web:generate-from-exam' exam.pk %}"
+            class="btn bg-green-500 hover:bg-green-400 text-slate-950 font-bold border-none py-1.5 px-4 rounded-xl text-sm transition-all"
+            title="توليد فاتورة من هذا الفحص">
+            <i class="fa-solid fa-file-invoice-dollar ml-1.5 text-xs"></i> توليد فاتورة
+        </a>
         <a href="{% url 'procedures_web:exam-update' exam.pk %}"
             class="btn bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold border-none py-1.5 px-4 rounded-xl text-sm transition-all"><i class="fa-solid fa-pen ml-1.5 text-xs"></i> تعديل الفحص</a>
         <a href="{% url 'procedures_web:exam-delete' exam.pk %}"
